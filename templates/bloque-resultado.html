@@ -1,7 +1,7 @@
 {# Resultado de una evaluación. Lo usan resultados.html y reporte.html #}
 <section class="tarjeta">
     <h2>Grupo {{ e.grupo }} - {{ e.profesor }} - {{ e.materia }}</h2>
-    <p class="nota">Fecha de la evaluación: {{ e.fecha.strftime('%d/%m/%Y') if e.fecha.strftime is defined else e.fecha }} · Encuestas respondidas: {{ e.respondidas }} de {{ e.numAlumnos }} · Estatus: {{ e.estatus }}</p>
+    <p class="nota">Aplicada el {{ e.horario }} · Encuestas respondidas: {{ e.respondidas }} de {{ e.numAlumnos }} · Estatus: {{ e.estatus }}</p>
 
     {% if not e.alumnos %}
         <p>Esta evaluación todavía no tiene encuestas respondidas.</p>

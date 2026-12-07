@@ -23,6 +23,16 @@
         <label for="numAlumnos">Número de alumnos que responderán</label>
         <input type="number" id="numAlumnos" name="numAlumnos" min="1" step="1" title="Escribe un número entero mayor que cero" required>
 
+        <label for="fecha">Fecha de aplicación</label>
+        <input type="date" id="fecha" name="fecha" min="{{ hoy }}" value="{{ hoy }}" required>
+
+        <label for="horaInicio">Hora de inicio</label>
+        <input type="time" id="horaInicio" name="horaInicio" required>
+
+        <label for="horaFin">Hora de fin</label>
+        <input type="time" id="horaFin" name="horaFin" required>
+        <p class="nota">Los alumnos solo podrán responder ese día dentro de este horario. Ejemplo: de 11:00 a 12:00.</p>
+
         <label for="clave">Clave de la evaluación</label>
         <input type="text" id="clave" name="clave" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" title="La clave debe tener de 4 a 6 números. Ejemplo: 4821" placeholder="De 4 a 6 dígitos" required>
         <p class="nota">Díctala en el salón o escríbela en el pizarrón: solo quien la tenga podrá responder.</p>
@@ -44,6 +54,9 @@
     var materia = document.getElementById('materia');
     var numAlumnos = document.getElementById('numAlumnos');
     var clave = document.getElementById('clave');
+    var fecha = document.getElementById('fecha');
+    var horaInicio = document.getElementById('horaInicio');
+    var horaFin = document.getElementById('horaFin');
 
     // La materia depende del profesor elegido
     profesor.addEventListener('change', function () {
@@ -77,6 +90,8 @@
         var n = numAlumnos.value.trim();
         if (n === '') { e.preventDefault(); avisar('Escribe el número de alumnos.', numAlumnos); return; }
         if (!/^[0-9]+$/.test(n) || parseInt(n, 10) < 1) { e.preventDefault(); avisar('El número de alumnos debe ser un entero mayor que cero.', numAlumnos); return; }
+
+        if (!validarHorario(e, fecha, horaInicio, horaFin, true)) return;
 
         var c = clave.value.trim();
         if (c === '') { e.preventDefault(); avisar('Escribe la clave de acceso.', clave); return; }

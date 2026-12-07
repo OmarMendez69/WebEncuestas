@@ -8,7 +8,7 @@
 <section class="tarjeta">
     <div class="scroll">
     <table>
-        <tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th>Alumnos</th><th>Respondidas</th><th>Clave</th><th>Estatus</th><th>Acciones</th></tr>
+        <tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th>Alumnos</th><th>Respondidas</th><th>Clave</th><th>Horario</th><th>Estatus</th><th>Acciones</th></tr>
         {% for e in evaluaciones %}
         <tr>
             <td>{{ e.grupo }}</td>
@@ -17,7 +17,15 @@
             <td>{{ e.numAlumnos }}</td>
             <td>{{ e.respondidas }}</td>
             <td>{{ e.claveAcceso }}</td>
-            <td>{{ e.estatus }}</td>
+            <td>{{ e.horario }}</td>
+            <td>
+                {{ e.estatus }}
+                {% if e.estatus == 'Abierta' %}
+                    <br><span class="nota">
+                    {% if e.momento == 'antes' %}Aún no inicia{% elif e.momento == 'ahora' %}En horario{% else %}Horario terminado{% endif %}
+                    </span>
+                {% endif %}
+            </td>
             <td>
                 <a class="boton chico" href="{{ url_for('evaluaciones', editar=e.idEvaluacion) }}#modificar">Modificar</a>
                 {% if e.estatus == 'Abierta' %}
@@ -35,7 +43,7 @@
             </td>
         </tr>
         {% else %}
-        <tr><td colspan="8">No hay evaluaciones registradas.</td></tr>
+        <tr><td colspan="9">No hay evaluaciones registradas.</td></tr>
         {% endfor %}
     </table>
     </div>
@@ -54,6 +62,16 @@
         <label for="clave">Clave de la evaluación</label>
         <input type="text" id="clave" name="clave" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" title="La clave debe tener de 4 a 6 números. Ejemplo: 4821" value="{{ editar.claveAcceso }}" required>
 
+        <label for="fecha">Fecha de aplicación</label>
+        <input type="date" id="fecha" name="fecha" value="{{ editar.inicio.strftime('%Y-%m-%d') }}" required>
+
+        <label for="horaInicio">Hora de inicio</label>
+        <input type="time" id="horaInicio" name="horaInicio" value="{{ editar.inicio.strftime('%H:%M') }}" required>
+
+        <label for="horaFin">Hora de fin</label>
+        <input type="time" id="horaFin" name="horaFin" value="{{ editar.fin.strftime('%H:%M') }}" required>
+        <p class="nota">Si el horario ya terminó, cámbialo para que los alumnos puedan volver a responder.</p>
+
         <button type="submit">Guardar</button>
         <a class="boton" href="{{ url_for('evaluaciones') }}">Cancelar</a>
     </form>
@@ -67,6 +85,10 @@
     if (form) {
         var numAlumnos = document.getElementById('numAlumnos');
         var clave = document.getElementById('clave');
+        var fecha = document.getElementById('fecha');
+        var horaInicio = document.getElementById('horaInicio');
+        var horaFin = document.getElementById('horaFin');
+        var horarioOriginal = fecha.value + horaInicio.value + horaFin.value;
         var respondidas = {{ editar.respondidas if editar else 0 }};   // no puede ser menor a las encuestas ya respondidas
 
         form.addEventListener('submit', function (e) {
@@ -74,6 +96,10 @@
             if (n === '') { e.preventDefault(); avisar('Escribe el número de alumnos.', numAlumnos); return; }
             if (!/^[0-9]+$/.test(n) || parseInt(n, 10) < 1) { e.preventDefault(); avisar('El número de alumnos debe ser un entero mayor que cero.', numAlumnos); return; }
             if (parseInt(n, 10) < respondidas) { e.preventDefault(); avisar('El número de alumnos no puede ser menor que las encuestas ya respondidas: ' + respondidas + '.', numAlumnos); return; }
+
+            // Solo se revisa que no esté en el pasado si cambiaron el horario
+            var cambio = (fecha.value + horaInicio.value + horaFin.value) !== horarioOriginal;
+            if (!validarHorario(e, fecha, horaInicio, horaFin, cambio)) return;
 
             var c = clave.value.trim();
             if (c === '') { e.preventDefault(); avisar('Escribe la clave de acceso.', clave); return; }

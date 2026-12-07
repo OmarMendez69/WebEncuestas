@@ -5,7 +5,7 @@
 {% block contenido %}
 <section class="tarjeta angosta">
     <h1>Clave de la evaluación</h1>
-    <p><strong>Grupo:</strong> {{ evaluacion.grupo }}<br><strong>Profesor:</strong> {{ evaluacion.profesor }}<br><strong>Materia:</strong> {{ evaluacion.materia }}</p>
+    <p><strong>Grupo:</strong> {{ evaluacion.grupo }}<br><strong>Profesor:</strong> {{ evaluacion.profesor }}<br><strong>Materia:</strong> {{ evaluacion.materia }}<br><strong>Horario:</strong> {{ evaluacion.horario }}</p>
     <p>Escribe la clave que te dieron en el salón para ver la encuesta.</p>
     <form id="formClave" action="{{ url_for('verificar_clave') }}" method="post" novalidate>
         <input type="hidden" name="idEvaluacion" value="{{ evaluacion.idEvaluacion }}">

@@ -39,6 +39,21 @@
     document.addEventListener('input', function (e) { e.target.classList.remove('invalido'); });
     document.addEventListener('change', function (e) { e.target.classList.remove('invalido'); });
     function limpiar(s) { return s.replace(/\s+/g, ' ').trim(); }
+
+    // Fecha y horario de una evaluación (formulario nuevo y modificar)
+    function validarHorario(e, fecha, horaInicio, horaFin, revisarPasado) {
+        if (fecha.value === '') { e.preventDefault(); avisar('Escribe la fecha de aplicación.', fecha); return false; }
+        if (horaInicio.value === '') { e.preventDefault(); avisar('Escribe la hora de inicio.', horaInicio); return false; }
+        if (horaFin.value === '') { e.preventDefault(); avisar('Escribe la hora de fin.', horaFin); return false; }
+        if (horaFin.value <= horaInicio.value) { e.preventDefault(); avisar('La hora de fin debe ser después de la hora de inicio.', horaFin); return false; }
+        if (revisarPasado) {
+            var hoy = new Date();
+            var hoyTexto = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+            if (fecha.value < hoyTexto) { e.preventDefault(); avisar('La fecha de aplicación no puede ser anterior a hoy.', fecha); return false; }
+            if (new Date(fecha.value + 'T' + horaFin.value) <= hoy) { e.preventDefault(); avisar('La hora de fin ya pasó. Elige un horario que todavía no termine.', horaFin); return false; }
+        }
+        return true;
+    }
 </script>
 {% block scripts %}{% endblock %}
 

@@ -8,13 +8,20 @@
 <section class="tarjeta">
     {% if evaluaciones %}
     <table>
-        <tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th></th></tr>
+        <tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th>Horario</th><th></th></tr>
         {% for e in evaluaciones %}
         <tr>
             <td>{{ e.grupo }}</td>
             <td>{{ e.profesor }}</td>
             <td>{{ e.materia }}</td>
-            <td><a class="boton chico" href="{{ url_for('alumno_clave', idEvaluacion=e.idEvaluacion) }}">Responder</a></td>
+            <td>{{ e.horario }}</td>
+            <td>
+                {% if e.momento == 'ahora' %}
+                <a class="boton chico" href="{{ url_for('alumno_clave', idEvaluacion=e.idEvaluacion) }}">Responder</a>
+                {% else %}
+                <span class="nota">Aún no inicia</span>
+                {% endif %}
+            </td>
         </tr>
         {% endfor %}
     </table>
