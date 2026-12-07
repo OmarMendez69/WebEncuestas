@@ -1,0 +1,50 @@
+{# Resultado de una evaluación. Lo usan resultados.html y reporte.html #}
+<section class="tarjeta">
+    <h2>Grupo {{ e.grupo }} - {{ e.profesor }} - {{ e.materia }}</h2>
+    <p class="nota">Fecha de la evaluación: {{ e.fecha.strftime('%d/%m/%Y') if e.fecha.strftime is defined else e.fecha }} · Encuestas respondidas: {{ e.respondidas }} de {{ e.numAlumnos }} · Estatus: {{ e.estatus }}</p>
+
+    {% if not e.alumnos %}
+        <p>Esta evaluación todavía no tiene encuestas respondidas.</p>
+    {% else %}
+        <h3>Promedio por pregunta</h3>
+        {% for prom in e.promediosPregunta %}
+        <div class="fila-barra">
+            <span>P{{ loop.index }}</span>
+            <div class="pista"><div class="barra" style="width:{{ ((prom or 0) * 10)|round|int }}%"></div></div>
+            <span>{{ '%.1f'|format(prom) if prom is not none else '-' }}</span>
+        </div>
+        {% endfor %}
+
+        <h3>Calificaciones por alumno</h3>
+        <div class="scroll">
+        <table class="chica">
+            <tr>
+                <th>Alumno</th>
+                {% for p in preguntas %}<th>P{{ p.numero }}</th>{% endfor %}
+                <th>Promedio</th>
+            </tr>
+            {% for a in e.alumnos %}
+            <tr>
+                <td>{{ a.numAlumno }}</td>
+                {% for c in a.calificaciones %}<td>{{ c if c is not none else '-' }}</td>{% endfor %}
+                <td><strong>{{ '%.1f'|format(a.promedio) }}</strong></td>
+            </tr>
+            {% endfor %}
+            <tr class="total">
+                <td>Promedio</td>
+                {% for prom in e.promediosPregunta %}<td>{{ '%.1f'|format(prom) if prom is not none else '-' }}</td>{% endfor %}
+                <td>{{ '%.1f'|format(e.promedioGeneral) }}</td>
+            </tr>
+        </table>
+        </div>
+
+        <p>Promedio general de la evaluación: <strong>{{ '%.1f'|format(e.promedioGeneral) }}</strong></p>
+
+        <h3>Comentarios</h3>
+        {% if e.comentarios %}
+        <ul>{% for c in e.comentarios %}<li>{{ c }}</li>{% endfor %}</ul>
+        {% else %}
+        <p class="nota">Sin comentarios.</p>
+        {% endif %}
+    {% endif %}
+</section>

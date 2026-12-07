@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Sistema de Evaluación Docente{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>Sistema de Evaluación Docente</h2>
+    {% block nav %}
+    <nav>
+        <a href="{{ url_for('index') }}">Inicio</a> |
+        <a href="{{ url_for('menu') }}">Menú principal</a> |
+        <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+    {% endblock %}
+</header>
+
+<main>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="aviso aviso-{{ categoria }}">{{ mensaje }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block contenido %}
+    {% endblock %}
+</main>
+
+<script>
+    // ---- Utilidades comunes (alertas y marcado de campos con error) ----
+    function avisar(msg, campo) {
+        alert(msg);
+        if (campo) { campo.classList.add('invalido'); campo.focus(); }
+    }
+    document.addEventListener('input', function (e) { e.target.classList.remove('invalido'); });
+    document.addEventListener('change', function (e) { e.target.classList.remove('invalido'); });
+    function limpiar(s) { return s.replace(/\s+/g, ' ').trim(); }
+</script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

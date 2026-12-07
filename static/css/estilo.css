@@ -49,3 +49,18 @@ nav a { color: white; }
 
 /* Campo con error de validación */
 .invalido { border-color: #b03a2e !important; background: #fdf0ef; }
+
+/* Mensajes del servidor (flash) */
+.aviso { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; border: 1px solid; }
+.aviso-danger  { background: #fdf0ef; border-color: #e3a49d; color: #8a2a20; }
+.aviso-success { background: #edf7ee; border-color: #9fd0a6; color: #1e6b2b; }
+
+/* Botones dentro de la tabla (formularios en línea) */
+td form { display: inline; }
+
+/* Reporte: al imprimir o guardar en PDF no se ven menús ni botones */
+@media print {
+    header, .no-imprimir { display: none !important; }
+    .tarjeta { break-inside: avoid; border-color: #999; }
+    .barra { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

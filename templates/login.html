@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block nav %}<nav><a href="{{ url_for('index') }}">Inicio</a></nav>{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta angosta">
+    <h1>Iniciar sesión</h1>
+    <form id="formLogin" action="{{ url_for('iniciar_sesion') }}" method="post" novalidate>
+        <label for="usuario">Usuario</label>
+        <input type="text" id="usuario" name="usuario" maxlength="50" autocomplete="username" required>
+
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+        <button type="submit">Iniciar sesión</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var form = document.getElementById('formLogin');
+    var usuario = document.getElementById('usuario');
+    var password = document.getElementById('password');
+
+    form.addEventListener('submit', function (e) {
+        if (usuario.value.trim() === '') { e.preventDefault(); avisar('Capture usuario y contraseña.', usuario); return; }
+        if (password.value === '') { e.preventDefault(); avisar('Capture usuario y contraseña.', password); return; }
+        if (usuario.value.trim().length > 50) { e.preventDefault(); avisar('El usuario no puede pasar de 50 caracteres.', usuario); return; }
+    });
+</script>
+{% endblock %}

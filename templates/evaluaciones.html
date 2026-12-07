@@ -1,71 +1,85 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Evaluaciones</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Evaluaciones{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-    <nav><a href="index.html">Inicio</a> | <a href="menu.html">Menú principal</a></nav>
-</header>
-
-<main>
-
+{% block contenido %}
 <h1>Evaluaciones</h1>
-<p><a class="boton" href="Form-evaluacion.html">Nueva evaluación</a></p>
+<p><a class="boton" href="{{ url_for('frmEvaluacion') }}">Nueva evaluación</a></p>
+
 <section class="tarjeta">
+    <div class="scroll">
     <table>
         <tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th>Alumnos</th><th>Respondidas</th><th>Clave</th><th>Estatus</th><th>Acciones</th></tr>
-        <tr><td>GTID232</td><td>Juan Pérez López</td><td>Bases de Datos</td><td>3</td><td>3</td><td>4821</td><td>Cerrada</td><td><a class="boton chico" href="#modificar">Modificar</a> <a class="boton chico peligro" href="#">Eliminar</a> </td></tr><tr><td>GTID243</td><td>María Hernández Ruiz</td><td>Programación Orientada a Objetos</td><td>30</td><td>12</td><td>7305</td><td>Abierta</td><td><a class="boton chico" href="#modificar">Modificar</a> <a class="boton chico" href="#">Cerrar</a> <a class="boton chico peligro" href="#">Eliminar</a> </td></tr>
+        {% for e in evaluaciones %}
+        <tr>
+            <td>{{ e.grupo }}</td>
+            <td>{{ e.profesor }}</td>
+            <td>{{ e.materia }}</td>
+            <td>{{ e.numAlumnos }}</td>
+            <td>{{ e.respondidas }}</td>
+            <td>{{ e.claveAcceso }}</td>
+            <td>{{ e.estatus }}</td>
+            <td>
+                <a class="boton chico" href="{{ url_for('evaluaciones', editar=e.idEvaluacion) }}#modificar">Modificar</a>
+                {% if e.estatus == 'Abierta' %}
+                <form action="{{ url_for('cerrar_evaluacion') }}" method="post"
+                      onsubmit="return confirm('¿Cerrar esta evaluación? Los alumnos ya no podrán responderla.');">
+                    <input type="hidden" name="idEvaluacion" value="{{ e.idEvaluacion }}">
+                    <button type="submit" class="chico">Cerrar</button>
+                </form>
+                {% endif %}
+                <form action="{{ url_for('eliminar_evaluacion') }}" method="post"
+                      onsubmit="return confirm('¿Eliminar esta evaluación? Se perderán sus {{ e.respondidas }} encuesta(s) y respuestas.');">
+                    <input type="hidden" name="idEvaluacion" value="{{ e.idEvaluacion }}">
+                    <button type="submit" class="chico peligro">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No hay evaluaciones registradas.</td></tr>
+        {% endfor %}
     </table>
+    </div>
 </section>
+
+{% if editar %}
 <section class="tarjeta" id="modificar">
     <h2>Modificar evaluación</h2>
-    <p>GTID243 - María Hernández Ruiz - Programación Orientada a Objetos</p>
-    <form id="formModificar" action="#" method="post" novalidate>
-        <label for="numAlumnos">Número de alumnos (no menor a las encuestas ya respondidas)</label>
-        <input type="number" id="numAlumnos" name="numAlumnos" min="12" max="100" step="1" value="30" required>
+    <p>{{ editar.grupo }} - {{ editar.profesor }} - {{ editar.materia }}</p>
+    <form id="formModificar" action="{{ url_for('modificar_evaluacion') }}" method="post" novalidate>
+        <input type="hidden" name="idEvaluacion" value="{{ editar.idEvaluacion }}">
+
+        <label for="numAlumnos">Número de alumnos (no menor a las encuestas ya respondidas: {{ editar.respondidas }})</label>
+        <input type="number" id="numAlumnos" name="numAlumnos" min="{{ [editar.respondidas, 1]|max }}" step="1" value="{{ editar.numAlumnos }}" required>
+
         <label for="clave">Clave de la evaluación</label>
-        <input type="text" id="clave" name="clave" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" title="La clave debe tener de 4 a 6 números. Ejemplo: 4821" value="7305" required>
+        <input type="text" id="clave" name="clave" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" title="La clave debe tener de 4 a 6 números. Ejemplo: 4821" value="{{ editar.claveAcceso }}" required>
+
         <button type="submit">Guardar</button>
+        <a class="boton" href="{{ url_for('evaluaciones') }}">Cancelar</a>
     </form>
 </section>
-</main>
+{% endif %}
+{% endblock %}
 
+{% block scripts %}
 <script>
-    // ---- Utilidades comunes (alertas y marcado de campos con error) ----
-    function avisar(msg, campo) {
-        alert(msg);
-        if (campo) { campo.classList.add('invalido'); campo.focus(); }
-    }
-    document.addEventListener('input', function (e) { e.target.classList.remove('invalido'); });
-    document.addEventListener('change', function (e) { e.target.classList.remove('invalido'); });
-
-    var MAX_ALUMNOS = 100;   // ajustar al máximo real por grupo
-
     var form = document.getElementById('formModificar');
-    var numAlumnos = document.getElementById('numAlumnos');
-    var clave = document.getElementById('clave');
-    var respondidas = parseInt(numAlumnos.min, 10);   // no puede ser menor a las encuestas ya respondidas
+    if (form) {
+        var numAlumnos = document.getElementById('numAlumnos');
+        var clave = document.getElementById('clave');
+        var respondidas = {{ editar.respondidas if editar else 0 }};   // no puede ser menor a las encuestas ya respondidas
 
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var n = numAlumnos.value.trim();
-        if (!/^[0-9]+$/.test(n)) { avisar('El número de alumnos debe ser un entero (sin decimales, signos ni letras).', numAlumnos); return; }
-        n = parseInt(n, 10);
-        if (n < respondidas) { avisar('El número de alumnos no puede ser menor a las encuestas ya respondidas (' + respondidas + ').', numAlumnos); return; }
-        if (n > MAX_ALUMNOS) { avisar('El número de alumnos no puede pasar de ' + MAX_ALUMNOS + '.', numAlumnos); return; }
+        form.addEventListener('submit', function (e) {
+            var n = numAlumnos.value.trim();
+            if (n === '') { e.preventDefault(); avisar('Escribe el número de alumnos.', numAlumnos); return; }
+            if (!/^[0-9]+$/.test(n) || parseInt(n, 10) < 1) { e.preventDefault(); avisar('El número de alumnos debe ser un entero mayor que cero.', numAlumnos); return; }
+            if (parseInt(n, 10) < respondidas) { e.preventDefault(); avisar('El número de alumnos no puede ser menor que las encuestas ya respondidas: ' + respondidas + '.', numAlumnos); return; }
 
-        var c = clave.value.trim();
-        if (!/^[0-9]{4,6}$/.test(c)) { avisar('La clave debe tener de 4 a 6 números (solo dígitos).\nEjemplo: 4821', clave); return; }
-
-        alert('Cambios guardados correctamente.\nAlumnos: ' + n + '   Clave: ' + c);
-    });
+            var c = clave.value.trim();
+            if (c === '') { e.preventDefault(); avisar('Escribe la clave de acceso.', clave); return; }
+            if (!/^[0-9]{4,6}$/.test(c)) { e.preventDefault(); avisar('La clave debe tener de 4 a 6 números (solo dígitos).\nEjemplo: 4821', clave); return; }
+            clave.value = c;
+        });
+    }
 </script>
-
-</body>
-</html>
+{% endblock %}

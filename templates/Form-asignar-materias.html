@@ -1,61 +1,62 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Materias del profesor</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Materias del profesor{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-    <nav><a href="index.html">Inicio</a> | <a href="menu.html">Menú principal</a></nav>
-</header>
-
-<main>
-
+{% block contenido %}
 <h1>Materias del profesor</h1>
+<p><a href="{{ url_for('frmProfesores') }}">&larr; Volver a profesores</a></p>
+
 <section class="tarjeta">
-    <h2>Profesor: Juan Pérez López</h2>
+    <h2>Profesor: {{ profesor.nombreCompleto }}</h2>
     <h3>Materias que imparte</h3>
-    <table><tr><th>Materia</th><th>Acciones</th></tr>
-        <tr><td>Bases de Datos</td><td><a class="boton chico peligro" href="#">Quitar</a> </td></tr>
-        <tr><td>Programación Orientada a Objetos</td><td><a class="boton chico peligro" href="#">Quitar</a> </td></tr>
+    <table>
+        <tr><th>Materia</th><th>Acciones</th></tr>
+        {% for m in asignadas %}
+        <tr>
+            <td>{{ m.nombre }}</td>
+            <td>
+                <form action="{{ url_for('quitar_materia') }}" method="post"
+                      onsubmit='return confirm({{ ("¿Quitar la materia " ~ m.nombre ~ " a este profesor?")|tojson }});'>
+                    <input type="hidden" name="idProfesor" value="{{ profesor.idProfesor }}">
+                    <input type="hidden" name="idMateria" value="{{ m.idMateria }}">
+                    <button type="submit" class="chico peligro">Quitar</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">Este profesor todavía no tiene materias asignadas.</td></tr>
+        {% endfor %}
     </table>
 </section>
+
 <section class="tarjeta">
     <h3>Asignar otra materia</h3>
-    <form id="formAsignar" action="#" method="post" novalidate>
+    {% if totalMaterias == 0 %}
+        <p class="nota">No hay materias registradas. Primero registra las materias en <a href="{{ url_for('frmMaterias') }}">Materias</a>.</p>
+    {% else %}
+    <form id="formAsignar" action="{{ url_for('asignar_materia') }}" method="post" novalidate>
+        <input type="hidden" name="idProfesor" value="{{ profesor.idProfesor }}">
         <label for="materia">Materias disponibles</label>
         <select id="materia" name="materia" required>
             <option value="">-- Elige una materia --</option>
-            <option>Proyecto Integrador I</option>
+            {% for m in disponibles %}
+            <option value="{{ m.idMateria }}">{{ m.nombre }}</option>
+            {% endfor %}
         </select>
+        {% if not disponibles %}<p class="nota">Ya tiene asignadas todas las materias activas.</p>{% endif %}
         <button type="submit">Asignar</button>
     </form>
+    {% endif %}
 </section>
-</main>
+{% endblock %}
 
+{% block scripts %}
 <script>
-    // ---- Utilidades comunes (alertas y marcado de campos con error) ----
-    function avisar(msg, campo) {
-        alert(msg);
-        if (campo) { campo.classList.add('invalido'); campo.focus(); }
-    }
-    document.addEventListener('input', function (e) { e.target.classList.remove('invalido'); });
-    document.addEventListener('change', function (e) { e.target.classList.remove('invalido'); });
-
     var form = document.getElementById('formAsignar');
-    var materia = document.getElementById('materia');
-
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (materia.value === '' || materia.selectedIndex === 0) { avisar('Elige una materia para asignar.', materia); return; }
-        alert('Materia asignada correctamente:\n' + materia.value);
-        form.reset();
-    });
+    if (form) {
+        var materia = document.getElementById('materia');
+        form.addEventListener('submit', function (e) {
+            if (materia.value === '') { e.preventDefault(); avisar('Selecciona la materia que quieres asignar.', materia); }
+        });
+    }
 </script>
-
-</body>
-</html>
+{% endblock %}

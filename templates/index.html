@@ -1,24 +1,12 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Inicio</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Inicio{% endblock %}
+{% block nav %}{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-</header>
-
-<main>
+{% block contenido %}
 <section class="tarjeta angosta">
     <h1>Bienvenido</h1>
     <p>Responde la evaluación de tu profesor de forma anónima. Necesitarás la clave que te den en el salón.</p>
-    <a class="boton" href="alumno-evaluaciones.html">Ver evaluaciones abiertas</a>
+    <a class="boton" href="{{ url_for('alumno_evaluaciones') }}">Ver evaluaciones abiertas</a>
+    <p class="nota" style="margin-top:20px"><a href="{{ url_for('frmLogin') }}">Entrar como administrador</a></p>
 </section>
-</main>
-
-</body>
-</html>
+{% endblock %}

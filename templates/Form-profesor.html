@@ -1,43 +1,36 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Profesores</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Profesores{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-    <nav><a href="index.html">Inicio</a> | <a href="menu.html">Menú principal</a></nav>
-</header>
-
-<main>
-
+{% block contenido %}
 <h1>Profesores</h1>
 
 <section class="tarjeta">
-    <h2>Registrar profesor</h2>
+    <h2>{% if editar %}Editar profesor{% else %}Registrar profesor{% endif %}</h2>
 
-    <form id="formProfesor" action="#" method="post" novalidate>
+    <form id="formProfesor" action="{{ url_for('guardar_profesor') }}" method="post" novalidate>
+        <input type="hidden" name="idProfesor" value="{{ editar.idProfesor if editar else '' }}">
+
         <label for="nombre">Nombre(s)</label>
-        <input type="text" id="nombre" name="nombre" required>
+        <input type="text" id="nombre" name="nombre" maxlength="35" required
+               value="{{ editar.nombres if editar else '' }}">
 
         <label for="apellidoPaterno">Apellido paterno</label>
-        <input type="text" id="apellidoPaterno" name="apellidoPaterno" required>
+        <input type="text" id="apellidoPaterno" name="apellidoPaterno" maxlength="30" required
+               value="{{ editar.apellidoPaterno if editar else '' }}">
 
         <label for="apellidoMaterno">Apellido materno</label>
-        <input type="text" id="apellidoMaterno" name="apellidoMaterno">
+        <input type="text" id="apellidoMaterno" name="apellidoMaterno" maxlength="30"
+               value="{{ editar.apellidoMaterno if editar and editar.apellidoMaterno else '' }}">
         <p class="nota">Opcional.</p>
 
         <label for="estatus">Estatus</label>
         <select id="estatus" name="estatus" required>
             <option value="Activo">Activo</option>
-            <option value="Inactivo">Inactivo</option>
+            <option value="Inactivo" {% if editar and editar.estatus == 'Inactivo' %}selected{% endif %}>Inactivo</option>
         </select>
 
-        <button type="submit">Guardar</button>
+        <button type="submit">{% if editar %}Guardar cambios{% else %}Guardar{% endif %}</button>
+        {% if editar %}<a class="boton" href="{{ url_for('frmProfesores') }}">Cancelar</a>{% endif %}
     </form>
 </section>
 
@@ -49,54 +42,43 @@
             <th>Estatus</th>
             <th>Acciones</th>
         </tr>
+        {% for p in profesores %}
         <tr>
-            <td>Juan Pérez López</td>
-            <td>Activo</td>
-            <td><a class="boton chico" href="#">Editar</a> <a class="boton chico peligro" href="#">Eliminar</a> <a class="boton chico" href="Form-asignar-materias.html">Materias</a></td>
+            <td>{{ p.nombreCompleto }}</td>
+            <td>{{ p.estatus }}</td>
+            <td>
+                <a class="boton chico" href="{{ url_for('frmProfesores', editar=p.idProfesor) }}">Editar</a>
+                <form action="{{ url_for('eliminar_profesor') }}" method="post"
+                      onsubmit='return confirm({{ ("¿Eliminar al profesor " ~ p.nombreCompleto ~ "?")|tojson }});'>
+                    <input type="hidden" name="idProfesor" value="{{ p.idProfesor }}">
+                    <button type="submit" class="chico peligro">Eliminar</button>
+                </form>
+                <a class="boton chico" href="{{ url_for('frmAsignarMaterias', idProfesor=p.idProfesor) }}">Materias</a>
+            </td>
         </tr>
-        <tr>
-            <td>María Hernández Ruiz</td>
-            <td>Activo</td>
-            <td><a class="boton chico" href="#">Editar</a> <a class="boton chico peligro" href="#">Eliminar</a> <a class="boton chico" href="Form-asignar-materias.html">Materias</a></td>
-        </tr>
+        {% else %}
+        <tr><td colspan="3">No hay profesores registrados.</td></tr>
+        {% endfor %}
     </table>
 </section>
+{% endblock %}
 
-</main>
-
+{% block scripts %}
 <script>
-    function avisar(msg, campo) {
-        alert(msg);
-        if (campo) {
-            campo.classList.add('invalido');
-            campo.focus();
-        }
-    }
-
-    document.addEventListener('input', function(e) {
-        e.target.classList.remove('invalido');
-    });
-
-    function limpiar(s) {
-        return s.trim().replace(/\s+/g, ' ');
-    }
-
-    function validarNombre(valor) {
-        if (valor === '') return 'Este campo es obligatorio.';
-        if (valor.length > 150) return 'No puede superar los 150 caracteres.';
+    // Cada palabra: primera letra mayúscula y las demás minúsculas (Juan Carlos)
+    function validarNombre(valor, campo, maximo) {
+        if (valor.length > maximo) return campo + ' no puede pasar de ' + maximo + ' caracteres.';
 
         if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/.test(valor)) {
-            return 'Solo se permiten letras y espacios.';
+            return 'El nombre y los apellidos solo pueden llevar letras (con acentos y ñ) y espacios.';
         }
 
         var palabras = valor.split(' ');
-
         for (var i = 0; i < palabras.length; i++) {
-            if (palabras[i].length < 2) {
-                return 'Cada palabra debe tener al menos 2 letras.';
+            if (!/^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+$/.test(palabras[i])) {
+                return 'La primera letra de cada palabra debe ser mayúscula y las demás minúsculas. Ejemplo: Juan Carlos.';
             }
         }
-
         return '';
     }
 
@@ -104,85 +86,31 @@
     var nombre = document.getElementById('nombre');
     var apellidoPaterno = document.getElementById('apellidoPaterno');
     var apellidoMaterno = document.getElementById('apellidoMaterno');
-    var estatus = document.getElementById('estatus');
-    var tabla = document.querySelector('table');
 
     form.addEventListener('submit', function(e) {
-        e.preventDefault();
-
         var nom = limpiar(nombre.value);
         var paterno = limpiar(apellidoPaterno.value);
         var materno = limpiar(apellidoMaterno.value);
+        var error;
 
-        // Validar nombre
-        var error = validarNombre(nom);
-        if (error) {
-            avisar('Nombre(s): ' + error, nombre);
-            return;
-        }
+        if (nom === '') { e.preventDefault(); avisar('Escribe el nombre del profesor.', nombre); return; }
+        if (paterno === '') { e.preventDefault(); avisar('Escribe el apellido paterno del profesor.', apellidoPaterno); return; }
 
-        // Validar apellido paterno
-        error = validarNombre(paterno);
-        if (error) {
-            avisar('Apellido paterno: ' + error, apellidoPaterno);
-            return;
-        }
+        error = validarNombre(nom, 'El nombre', 35);
+        if (error) { e.preventDefault(); avisar(error, nombre); return; }
 
-        // Validar apellido materno si se escribió
+        error = validarNombre(paterno, 'El apellido paterno', 30);
+        if (error) { e.preventDefault(); avisar(error, apellidoPaterno); return; }
+
         if (materno !== '') {
-            error = validarNombre(materno);
-            if (error) {
-                avisar('Apellido materno: ' + error, apellidoMaterno);
-                return;
-            }
+            error = validarNombre(materno, 'El apellido materno', 30);
+            if (error) { e.preventDefault(); avisar(error, apellidoMaterno); return; }
         }
 
-        // Revisar que cada campo comience con mayúscula
-        if (nom[0] !== nom[0].toUpperCase()) {
-            avisar('La primera letra del nombre debe ser mayúscula.', nombre);
-            return;
-        }
-
-        if (paterno[0] !== paterno[0].toUpperCase()) {
-            avisar('La primera letra del apellido paterno debe ser mayúscula.', apellidoPaterno);
-            return;
-        }
-
-        if (materno !== '' && materno[0] !== materno[0].toUpperCase()) {
-            avisar('La primera letra del apellido materno debe ser mayúscula.', apellidoMaterno);
-            return;
-        }
-
-        // Validar estatus
-        if (estatus.value !== 'Activo' && estatus.value !== 'Inactivo') {
-            avisar('Selecciona un estatus válido.', estatus);
-            return;
-        }
-
-        // Juntar los nombres sin modificar sus mayúsculas
-        var valor = nom + ' ' + paterno;
-        if (materno !== '') valor += ' ' + materno;
-
-        // Revisar si el profesor ya está registrado
-        for (var i = 1; i < tabla.rows.length; i++) {
-            if (limpiar(tabla.rows[i].cells[0].textContent).toLowerCase() === valor.toLowerCase()) {
-                avisar('Este profesor ya está registrado.', nombre);
-                return;
-            }
-        }
-
-        // Agregar profesor a la tabla
-        var fila = tabla.insertRow(-1);
-        fila.insertCell(0).textContent = valor;
-        fila.insertCell(1).textContent = estatus.value;
-        fila.insertCell(2).innerHTML = '<a class="boton chico" href="#">Editar</a> <a class="boton chico peligro" href="#">Eliminar</a> <a class="boton chico" href="Form-asignar-materias.html">Materias</a>';
-
-        alert('Profesor guardado correctamente:\n' + valor + ' (' + estatus.value + ')');
-
-        form.reset();
-        nombre.focus();
+        // Se mandan sin espacios de más; el servidor revisa si ya existe
+        nombre.value = nom;
+        apellidoPaterno.value = paterno;
+        apellidoMaterno.value = materno;
     });
 </script>
-
-</body>
-</html>
+{% endblock %}

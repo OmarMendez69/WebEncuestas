@@ -1,41 +1,28 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Grupos</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Grupos{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-    <nav>
-        <a href="index.html">Inicio</a> |
-        <a href="menu.html">Menú principal</a>
-    </nav>
-</header>
-
-<main>
-
+{% block contenido %}
 <h1>Grupos</h1>
 
 <section class="tarjeta">
-    <h2>Nuevo grupo</h2>
+    <h2>{% if editar %}Editar grupo{% else %}Nuevo grupo{% endif %}</h2>
 
-    <form id="formGrupo" action="#" method="post" novalidate>
+    <form id="formGrupo" action="{{ url_for('guardar_grupo') }}" method="post" novalidate>
+        <input type="hidden" name="idGrupo" value="{{ editar.idGrupo if editar else '' }}">
 
         <label for="nombre">Nombre del grupo</label>
         <input type="text" id="nombre" name="nombre" maxlength="7"
-            autocomplete="off" placeholder="Ejemplo: GTID243" required>
+            autocomplete="off" placeholder="Ejemplo: GTID243" required
+            value="{{ editar.nombre if editar else '' }}">
 
         <label for="cantidad">Cantidad de alumnos</label>
         <input type="number" id="cantidad" name="cantidad"
-            min="0" max="99" step="1"
-            placeholder="Ejemplo: 30" required>
+            min="1" max="99" step="1"
+            placeholder="Ejemplo: 30" required
+            value="{{ editar.cantidadAlumnos if editar else '' }}">
 
-        <button type="submit">Guardar</button>
-
+        <button type="submit">{% if editar %}Guardar cambios{% else %}Guardar{% endif %}</button>
+        {% if editar %}<a class="boton" href="{{ url_for('frmGrupos') }}">Cancelar</a>{% endif %}
     </form>
 </section>
 
@@ -48,48 +35,31 @@
             <th>Cantidad de alumnos</th>
             <th>Acciones</th>
         </tr>
-
+        {% for g in grupos %}
         <tr>
-            <td>GTID232</td>
-            <td>25</td>
+            <td>{{ g.nombre }}</td>
+            <td>{{ g.cantidadAlumnos }}</td>
             <td>
-                <a class="boton chico" href="#">Editar</a>
-                <a class="boton chico peligro" href="#">Eliminar</a>
+                <a class="boton chico" href="{{ url_for('frmGrupos', editar=g.idGrupo) }}">Editar</a>
+                <form action="{{ url_for('eliminar_grupo') }}" method="post"
+                      onsubmit="return confirm('¿Eliminar el grupo {{ g.nombre }}?');">
+                    <input type="hidden" name="idGrupo" value="{{ g.idGrupo }}">
+                    <button type="submit" class="chico peligro">Eliminar</button>
+                </form>
             </td>
         </tr>
-
-        <tr>
-            <td>GTID243</td>
-            <td>30</td>
-            <td>
-                <a class="boton chico" href="#">Editar</a>
-                <a class="boton chico peligro" href="#">Eliminar</a>
-            </td>
-        </tr>
+        {% else %}
+        <tr><td colspan="3">No hay grupos registrados.</td></tr>
+        {% endfor %}
     </table>
 </section>
+{% endblock %}
 
-</main>
-
+{% block scripts %}
 <script>
-
-    function avisar(msg, campo) {
-        alert(msg);
-
-        if (campo) {
-            campo.classList.add('invalido');
-            campo.focus();
-        }
-    }
-
-    document.addEventListener('input', function(e) {
-        e.target.classList.remove('invalido');
-    });
-
     var form = document.getElementById('formGrupo');
     var nombre = document.getElementById('nombre');
     var cantidad = document.getElementById('cantidad');
-    var tabla = document.querySelector('table');
 
     // Convertir a mayúsculas y quitar espacios
     nombre.addEventListener('input', function() {
@@ -97,69 +67,29 @@
     });
 
     form.addEventListener('submit', function(e) {
-
-        e.preventDefault();
-
         var valor = nombre.value;
         var alumnos = cantidad.value;
 
-        // Validar nombre vacío
         if (valor === '') {
-            avisar('Escribe el nombre del grupo. Ejemplo: GTID243', nombre);
-            return;
+            e.preventDefault(); avisar('Escribe el nombre del grupo. Ejemplo: GTID243', nombre); return;
         }
-
-        // Validar longitud
         if (valor.length !== 7) {
-            avisar('El grupo debe tener 7 caracteres. Ejemplo: GTID243', nombre);
-            return;
+            e.preventDefault(); avisar('El grupo debe tener 7 caracteres. Ejemplo: GTID243', nombre); return;
         }
-
         // 4 letras mayúsculas + 3 números del 1 al 9
         if (!/^[A-Z]{4}[1-9]{3}$/.test(valor)) {
-            avisar('El grupo debe comenzar con cuatro letras mayúsculas y tener 3 números del 1 al 9. Ejemplo: GTID243', nombre);
-            return;
+            e.preventDefault(); avisar('El grupo debe comenzar con cuatro letras mayúsculas y tener 3 números del 1 al 9. Ejemplo: GTID243', nombre); return;
         }
-
-        // Validar cantidad de alumnos de 0 a 99
-        if (
-            alumnos === '' ||
-            !Number.isInteger(Number(alumnos)) ||
-            Number(alumnos) < 0 ||
-            Number(alumnos) > 99
-        ) {
-            avisar('La cantidad de alumnos debe ser un número entero de 0 a 99.', cantidad);
-            return;
+        if (alumnos === '') {
+            e.preventDefault(); avisar('Escribe la cantidad de alumnos. Ejemplo: 30', cantidad); return;
         }
-
-        // Revisar si el grupo ya existe
-        for (var i = 1; i < tabla.rows.length; i++) {
-
-            if (tabla.rows[i].cells[0].textContent === valor) {
-                avisar('Ese grupo ya está registrado: ' + valor, nombre);
-                return;
-            }
-
+        if (!/^[0-9]+$/.test(alumnos) || Number(alumnos) < 1 || Number(alumnos) > 99) {
+            e.preventDefault(); avisar('La cantidad de alumnos debe ser un número entero mayor que 0 (máximo 99). Ejemplo: 30', cantidad); return;
         }
-
-        // Agregar el grupo a la tabla
-        var fila = tabla.insertRow(-1);
-
-        fila.insertCell(0).textContent = valor;
-        fila.insertCell(1).textContent = alumnos;
-
-        fila.insertCell(2).innerHTML =
-            '<a class="boton chico" href="#">Editar</a> ' +
-            '<a class="boton chico peligro" href="#">Eliminar</a>';
-
-        alert('Grupo guardado correctamente: ' + valor);
-
-        form.reset();
-        nombre.focus();
-
+        // Si todo está bien, el formulario se envía al servidor
+        // (el servidor revisa que el grupo no esté repetido)
     });
 
+    nombre.focus();
 </script>
-
-</body>
-</html>
+{% endblock %}

@@ -1,85 +1,73 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Evaluación docente</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Evaluación docente{% endblock %}
+{% block nav %}<nav><a href="{{ url_for('index') }}">Inicio</a> | <a href="{{ url_for('alumno_evaluaciones') }}">Evaluaciones abiertas</a></nav>{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-    <nav><a href="index.html">Inicio</a> | <a href="alumno-evaluaciones.html">Evaluaciones abiertas</a></nav>
-</header>
-
-<main>
-
+{% block contenido %}
 <h1>Evaluación docente</h1>
 <section class="tarjeta">
-    <p><strong>Grupo:</strong> GTID243<br><strong>Profesor:</strong> María Hernández Ruiz<br><strong>Materia:</strong> Programación Orientada a Objetos</p>
+    <p><strong>Grupo:</strong> {{ evaluacion.grupo }}<br><strong>Profesor:</strong> {{ evaluacion.profesor }}<br><strong>Materia:</strong> {{ evaluacion.materia }}</p>
     <p>Califica cada pregunta del 5 al 10. Todas son obligatorias.</p>
 </section>
-<form id="formEncuesta" action="gracias.html" method="get" novalidate>
-<div class="pregunta"><p>1. El profesor expone los contenidos y prácticas de su asignatura de manera clara, gradual y congruente.</p><div class="escala"><label><input type="radio" name="p1" value="5" required> 5</label><label><input type="radio" name="p1" value="6" required> 6</label><label><input type="radio" name="p1" value="7" required> 7</label><label><input type="radio" name="p1" value="8" required> 8</label><label><input type="radio" name="p1" value="9" required> 9</label><label><input type="radio" name="p1" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>2. El profesor proporciona orientación y apoyo a los alumnos con problemas de aprendizaje.</p><div class="escala"><label><input type="radio" name="p2" value="5" required> 5</label><label><input type="radio" name="p2" value="6" required> 6</label><label><input type="radio" name="p2" value="7" required> 7</label><label><input type="radio" name="p2" value="8" required> 8</label><label><input type="radio" name="p2" value="9" required> 9</label><label><input type="radio" name="p2" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>3. Propicia un ambiente de confianza y de participación durante la clase.</p><div class="escala"><label><input type="radio" name="p3" value="5" required> 5</label><label><input type="radio" name="p3" value="6" required> 6</label><label><input type="radio" name="p3" value="7" required> 7</label><label><input type="radio" name="p3" value="8" required> 8</label><label><input type="radio" name="p3" value="9" required> 9</label><label><input type="radio" name="p3" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>4. Establece controles de evaluación del aprendizaje considerando: exámenes parciales, participación, trabajos, prácticas, etc.</p><div class="escala"><label><input type="radio" name="p4" value="5" required> 5</label><label><input type="radio" name="p4" value="6" required> 6</label><label><input type="radio" name="p4" value="7" required> 7</label><label><input type="radio" name="p4" value="8" required> 8</label><label><input type="radio" name="p4" value="9" required> 9</label><label><input type="radio" name="p4" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>5. El profesor da seguimiento al programa, considerando los propósitos y contenidos, a fin de lograr el saber, el saber hacer y el saber ser.</p><div class="escala"><label><input type="radio" name="p5" value="5" required> 5</label><label><input type="radio" name="p5" value="6" required> 6</label><label><input type="radio" name="p5" value="7" required> 7</label><label><input type="radio" name="p5" value="8" required> 8</label><label><input type="radio" name="p5" value="9" required> 9</label><label><input type="radio" name="p5" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>6. El profesor emplea métodos didácticos (gráficas, folletos, acetatos, ilustraciones, dinámicas de grupo o trabajos en equipo) para facilitar la comprensión de los temas.</p><div class="escala"><label><input type="radio" name="p6" value="5" required> 5</label><label><input type="radio" name="p6" value="6" required> 6</label><label><input type="radio" name="p6" value="7" required> 7</label><label><input type="radio" name="p6" value="8" required> 8</label><label><input type="radio" name="p6" value="9" required> 9</label><label><input type="radio" name="p6" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>7. El profesor proporciona mayores referencias sobre los temas que se les dificultan a los alumnos.</p><div class="escala"><label><input type="radio" name="p7" value="5" required> 5</label><label><input type="radio" name="p7" value="6" required> 6</label><label><input type="radio" name="p7" value="7" required> 7</label><label><input type="radio" name="p7" value="8" required> 8</label><label><input type="radio" name="p7" value="9" required> 9</label><label><input type="radio" name="p7" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>8. El profesor responde todas las preguntas formuladas por los alumnos.</p><div class="escala"><label><input type="radio" name="p8" value="5" required> 5</label><label><input type="radio" name="p8" value="6" required> 6</label><label><input type="radio" name="p8" value="7" required> 7</label><label><input type="radio" name="p8" value="8" required> 8</label><label><input type="radio" name="p8" value="9" required> 9</label><label><input type="radio" name="p8" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>9. El profesor muestra disposición para atender a los alumnos dentro y fuera de clase para resolver y aclarar preguntas o dudas en temas que te interesen.</p><div class="escala"><label><input type="radio" name="p9" value="5" required> 5</label><label><input type="radio" name="p9" value="6" required> 6</label><label><input type="radio" name="p9" value="7" required> 7</label><label><input type="radio" name="p9" value="8" required> 8</label><label><input type="radio" name="p9" value="9" required> 9</label><label><input type="radio" name="p9" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>10. El nivel de dificultad de los ejemplos de clase es congruente con el de los exámenes.</p><div class="escala"><label><input type="radio" name="p10" value="5" required> 5</label><label><input type="radio" name="p10" value="6" required> 6</label><label><input type="radio" name="p10" value="7" required> 7</label><label><input type="radio" name="p10" value="8" required> 8</label><label><input type="radio" name="p10" value="9" required> 9</label><label><input type="radio" name="p10" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>11. El profesor entra a tiempo a clase.</p><div class="escala"><label><input type="radio" name="p11" value="5" required> 5</label><label><input type="radio" name="p11" value="6" required> 6</label><label><input type="radio" name="p11" value="7" required> 7</label><label><input type="radio" name="p11" value="8" required> 8</label><label><input type="radio" name="p11" value="9" required> 9</label><label><input type="radio" name="p11" value="10" required> 10</label></div></div>
-<div class="pregunta"><p>12. El profesor fomenta el auto-aprendizaje o actividades de lectura.</p><div class="escala"><label><input type="radio" name="p12" value="5" required> 5</label><label><input type="radio" name="p12" value="6" required> 6</label><label><input type="radio" name="p12" value="7" required> 7</label><label><input type="radio" name="p12" value="8" required> 8</label><label><input type="radio" name="p12" value="9" required> 9</label><label><input type="radio" name="p12" value="10" required> 10</label></div></div>
 
-<section class="tarjeta">
-    <label for="comentario">Comentario (opcional)</label>
-    <textarea id="comentario" name="comentario" rows="5" maxlength="500"></textarea>
-    <button type="submit">Enviar</button>
-</section>
+<form id="formEncuesta" action="{{ url_for('enviar_encuesta') }}" method="post" novalidate>
+    <input type="hidden" name="idEvaluacion" value="{{ evaluacion.idEvaluacion }}">
+
+    {% for p in preguntas %}
+    <div class="pregunta">
+        <p>{{ p.numero }}. {{ p.texto }}</p>
+        <div class="escala">
+            {% for valor in range(5, 11) %}
+            <label><input type="radio" name="p{{ p.idPregunta }}" value="{{ valor }}" required> {{ valor }}</label>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <section class="tarjeta">
+        <label for="comentario">Comentario (opcional)</label>
+        <textarea id="comentario" name="comentario" rows="5" maxlength="500"></textarea>
+        <button type="submit">Enviar</button>
+    </section>
 </form>
-</main>
+{% endblock %}
 
+{% block scripts %}
 <script>
-    // ---- Utilidades comunes (alertas y marcado de campos con error) ----
-    function avisar(msg, campo) {
-        alert(msg);
-        if (campo) { campo.classList.add('invalido'); campo.focus(); }
-    }
-    document.addEventListener('input', function (e) { e.target.classList.remove('invalido'); });
-    document.addEventListener('change', function (e) { e.target.classList.remove('invalido'); });
-
-    var TOTAL_PREGUNTAS = 12;
     var form = document.getElementById('formEncuesta');
     var comentario = document.getElementById('comentario');
+    var bloques = form.querySelectorAll('.pregunta');
 
     form.addEventListener('submit', function (e) {
         var faltan = [];
-        for (var i = 1; i <= TOTAL_PREGUNTAS; i++) {
-            var marcada = form.querySelector('input[name="p' + i + '"]:checked');
+        var primera = null;
+        for (var i = 0; i < bloques.length; i++) {
+            var marcada = bloques[i].querySelector('input:checked');
             var v = marcada ? parseInt(marcada.value, 10) : NaN;
-            if (isNaN(v) || v < 5 || v > 10) faltan.push(i);
+            if (isNaN(v) || v < 5 || v > 10) {
+                faltan.push(i + 1);
+                bloques[i].classList.add('invalido');      // marca las preguntas pendientes
+                if (!primera) primera = bloques[i];
+            } else {
+                bloques[i].classList.remove('invalido');
+            }
         }
         if (faltan.length) {
             e.preventDefault();
-            var primera = form.querySelector('input[name="p' + faltan[0] + '"]');
-            alert('Faltan por contestar (todas son obligatorias, del 5 al 10):\nPregunta(s) ' + faltan.join(', '));
-            primera.closest('.pregunta').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            primera.focus();
+            alert('Debes responder las ' + bloques.length + ' preguntas antes de enviar.\nFaltan: ' + faltan.join(', '));
+            primera.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
         comentario.value = comentario.value.trim();
         if (comentario.value.length > 500) {
             e.preventDefault();
             avisar('El comentario no puede pasar de 500 caracteres.', comentario);
-            return;
         }
-        // Todo correcto: se avisa y el formulario continúa hacia gracias.html
-        alert('Evaluación enviada correctamente. ¡Gracias por participar!');
+    });
+
+    // Al calificar una pregunta se quita su marca
+    form.addEventListener('change', function (e) {
+        var bloque = e.target.closest('.pregunta');
+        if (bloque) bloque.classList.remove('invalido');
     });
 </script>
-
-</body>
-</html>
+{% endblock %}

@@ -1,20 +1,17 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Menú principal</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Menú principal{% endblock %}
+{% block nav %}<nav>{{ nombre }} | <a href="{{ url_for('logout') }}">Cerrar sesión</a></nav>{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-</header>
-
-<main>
-<h1>Menú principal</h1><div class="opciones"><a class="opcion" href="Form-grupos.html"><strong>Grupos</strong><span>Alta, edición y baja de grupos</span></a><a class="opcion" href="Form-profesor.html"><strong>Profesores</strong><span>Registrar profesores y asignarles materias</span></a><a class="opcion" href="Form-materias.html"><strong>Materias</strong><span>Catálogo de materias</span></a><a class="opcion" href="Form-preguntas.html"><strong>Preguntas</strong><span>Agregar, editar o eliminar preguntas de la encuesta</span></a><a class="opcion" href="Form-evaluacion.html"><strong>Nueva evaluación</strong><span>Asociar grupo, profesor y materia</span></a><a class="opcion" href="evaluaciones.html"><strong>Evaluaciones</strong><span>Ver, modificar, cerrar o eliminar</span></a><a class="opcion" href="resultados.html"><strong>Resultados</strong><span>Promedios, gráfica y comentarios</span></a><a class="opcion" href="alumno-evaluaciones.html"><strong>Vista del alumno</strong><span>Evaluaciones abiertas para responder</span></a></div>
-</main>
-
-</body>
-</html>
+{% block contenido %}
+<h1>Menú principal</h1>
+<div class="opciones">
+    <a class="opcion" href="{{ url_for('frmGrupos') }}"><strong>Grupos</strong><span>Alta, edición y baja de grupos</span></a>
+    <a class="opcion" href="{{ url_for('frmProfesores') }}"><strong>Profesores</strong><span>Registrar profesores y asignarles materias</span></a>
+    <a class="opcion" href="{{ url_for('frmMaterias') }}"><strong>Materias</strong><span>Catálogo de materias</span></a>
+    <a class="opcion" href="{{ url_for('frmPreguntas') }}"><strong>Preguntas</strong><span>Agregar, editar o eliminar preguntas de la encuesta</span></a>
+    <a class="opcion" href="{{ url_for('frmEvaluacion') }}"><strong>Nueva evaluación</strong><span>Asociar grupo, profesor y materia</span></a>
+    <a class="opcion" href="{{ url_for('evaluaciones') }}"><strong>Evaluaciones</strong><span>Ver, modificar, cerrar o eliminar</span></a>
+    <a class="opcion" href="{{ url_for('resultados') }}"><strong>Resultados</strong><span>Promedios, gráfica y comentarios</span></a>
+    <a class="opcion" href="{{ url_for('alumno_evaluaciones') }}"><strong>Vista del alumno</strong><span>Evaluaciones abiertas para responder</span></a>
+</div>
+{% endblock %}

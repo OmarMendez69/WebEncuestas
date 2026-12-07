@@ -1,28 +1,25 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Evaluaciones abiertas</title>
-    <link rel="stylesheet" href="../static/css/estilo.css">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Evaluaciones abiertas{% endblock %}
+{% block nav %}<nav><a href="{{ url_for('index') }}">Inicio</a> | <a href="{{ url_for('alumno_evaluaciones') }}">Evaluaciones abiertas</a></nav>{% endblock %}
 
-<header>
-    <h2>Sistema de Evaluación Docente</h2>
-    <nav><a href="index.html">Inicio</a> | <a href="alumno-evaluaciones.html">Evaluaciones abiertas</a></nav>
-</header>
-
-<main>
-
+{% block contenido %}
 <h1>Evaluaciones abiertas</h1>
 <p>Elige la evaluación que te corresponde. Tu participación es anónima.</p>
 <section class="tarjeta">
-    <table><tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th></th></tr>
-        <tr><td>GTID243</td><td>María Hernández Ruiz</td><td>Programación Orientada a Objetos</td><td><a class="boton chico" href="alumno-clave.html">Responder</a></td></tr>
+    {% if evaluaciones %}
+    <table>
+        <tr><th>Grupo</th><th>Profesor</th><th>Materia</th><th></th></tr>
+        {% for e in evaluaciones %}
+        <tr>
+            <td>{{ e.grupo }}</td>
+            <td>{{ e.profesor }}</td>
+            <td>{{ e.materia }}</td>
+            <td><a class="boton chico" href="{{ url_for('alumno_clave', idEvaluacion=e.idEvaluacion) }}">Responder</a></td>
+        </tr>
+        {% endfor %}
     </table>
+    {% else %}
+    <p>No hay evaluaciones disponibles por el momento.</p>
+    {% endif %}
 </section>
-</main>
-
-</body>
-</html>
+{% endblock %}
