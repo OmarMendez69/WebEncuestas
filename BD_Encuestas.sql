@@ -6,7 +6,7 @@
 -- =====================================================
 
 CREATE DATABASE IF NOT EXISTS BD_Encuestas
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE BD_Encuestas;
 
 CREATE TABLE administrador (
@@ -60,9 +60,12 @@ CREATE TABLE evaluacion (
     idGrupo         INT NOT NULL,
     numAlumnos      INT NOT NULL,
     claveAcceso     VARCHAR(10) NOT NULL,
-    fecha           DATE NOT NULL,
+    fecha           DATE NOT NULL,                  -- día en que se aplica
+    horaInicio      TIME NOT NULL,                  -- desde qué hora pueden responder
+    horaFin         TIME NOT NULL,                  -- hasta qué hora pueden responder
     estatus         VARCHAR(20) DEFAULT 'Abierta',
     CHECK (numAlumnos > 0),
+    CHECK (horaFin > horaInicio),
     FOREIGN KEY (idAdministrador) REFERENCES administrador(idAdministrador),
     FOREIGN KEY (idProfesor, idMateria) REFERENCES profesor_materia(idProfesor, idMateria),
     FOREIGN KEY (idGrupo) REFERENCES grupo(idGrupo)

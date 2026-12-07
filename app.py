@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import check_password_hash
 from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 import unicodedata
 import re
 import mysql.connector
@@ -33,19 +34,37 @@ def sin_cache(respuesta):
 #==== Conexión a la base de datos ========
 #=========================================
 
+# En tu compu usa los datos del profe (localhost, root, 12345).
+# En el hosting se leen de las variables de entorno DB_HOST, DB_USER, etc.,
+# así la contraseña de la base en la nube no queda escrita en el repo.
 def get_conexion():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="12345",
-        database="BD_Encuestas",
-        port=3306
-    )
+    datos = {
+        'host': os.environ.get('DB_HOST', 'localhost'),
+        'user': os.environ.get('DB_USER', 'root'),
+        'password': os.environ.get('DB_PASSWORD', '12345'),
+        'database': os.environ.get('DB_NAME', 'BD_Encuestas'),
+        'port': int(os.environ.get('DB_PORT', '3306'))
+    }
+    # Bases en la nube (TiDB Cloud) piden conexión cifrada
+    if os.environ.get('DB_SSL_CA'):
+        datos['ssl_ca'] = os.environ.get('DB_SSL_CA')
+        datos['ssl_verify_cert'] = True
+        datos['ssl_verify_identity'] = True
+    return mysql.connector.connect(**datos)
 
 
 #=========================================
 #==== Funciones de apoyo =================
 #=========================================
+
+# Fecha y hora de México, aunque el servidor esté en otro país
+ZONA = ZoneInfo('America/Mexico_City')
+
+def ahora():
+    return datetime.now(ZONA).replace(tzinfo=None)
+
+def hoy():
+    return ahora().date()
 
 LETRAS = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ'
 
@@ -895,7 +914,7 @@ def frmEvaluacion():
         p['nombreCompleto'] = nombre_profesor(p)
 
     return render_template("Form-evaluacion.html", grupos=grupos, profesores=profesores,
-                           materiasPorProfesor=materiasPorProfesor, hoy=date.today().isoformat())
+                           materiasPorProfesor=materiasPorProfesor, hoy=hoy().isoformat())
 
 
 @app.route("/guardar_evaluacion", methods=['POST'])
@@ -1042,10 +1061,10 @@ def preparar_evaluacion(e):
     e['inicio'] = datetime.combine(fecha, a_hora(e['horaInicio']))
     e['fin'] = datetime.combine(fecha, a_hora(e['horaFin']))
     e['horario'] = fecha.strftime('%d/%m/%Y') + ' de ' + e['inicio'].strftime('%H:%M') + ' a ' + e['fin'].strftime('%H:%M')
-    ahora = datetime.now()
-    if ahora < e['inicio']:
+    actual = ahora()
+    if actual < e['inicio']:
         e['momento'] = 'antes'
-    elif ahora <= e['fin']:
+    elif actual <= e['fin']:
         e['momento'] = 'ahora'
     else:
         e['momento'] = 'termino'
@@ -1076,9 +1095,9 @@ def validar_horario(fechaTexto, inicioTexto, finTexto, revisarPasado):
         return 'La hora de fin debe ser después de la hora de inicio.', None, None, None
 
     if revisarPasado:
-        if fecha < date.today():
+        if fecha < hoy():
             return 'La fecha de aplicación no puede ser anterior a hoy.', None, None, None
-        if datetime.combine(fecha, horaFin) <= datetime.now():
+        if datetime.combine(fecha, horaFin) <= ahora():
             return 'La hora de fin ya pasó. Elige un horario que todavía no termine.', None, None, None
 
     return '', fecha, horaInicio, horaFin
@@ -1267,9 +1286,9 @@ def evaluacion_disponible(cursor, idEvaluacion, conTolerancia=False):
     if conTolerancia:
         limite = limite + timedelta(minutes=MINUTOS_TOLERANCIA)
 
-    if datetime.now() < e['inicio']:
+    if ahora() < e['inicio']:
         return None, f"Esta evaluación todavía no empieza. Se puede responder el {e['horario']}."
-    if datetime.now() > limite:
+    if ahora() > limite:
         return None, 'El horario para responder esta evaluación ya terminó.'
     return e, ''
 
@@ -1424,7 +1443,7 @@ def enviar_encuesta():
 
     cursor.execute("""INSERT INTO encuesta_alumno (idEvaluacion, numAlumno, promedio, comentario, fechaHora)
                       VALUES (%s, %s, %s, %s, %s)""",
-                   (idEvaluacion, numAlumno, promedio, comentario, datetime.now()))
+                   (idEvaluacion, numAlumno, promedio, comentario, ahora()))
     idEncuesta = cursor.lastrowid
 
     for c in calificaciones:
@@ -1595,7 +1614,7 @@ def reporte():
 
     return render_template("reporte.html", resultados=conEncuestas, preguntas=preguntas,
                            promedioProfesor=promedioProfesor, nombreProfesor=nombreProfesor,
-                           fecha=date.today().strftime('%d/%m/%Y'))
+                           fecha=hoy().strftime('%d/%m/%Y'))
 
 
 if __name__ == "__main__":
